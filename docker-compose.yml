@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: youlogix_db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-youlogix}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-youlogix123}
+      POSTGRES_DB: ${POSTGRES_DB:-youlogix_db}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-youlogix}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
