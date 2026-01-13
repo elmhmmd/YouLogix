@@ -1,7 +1,10 @@
 from fastapi import FastAPI
 from app.config.database import engine, Base
+from app.routes import zone_routes
 
 app = FastAPI(title="YouLogiX API", version="1.0.0")
+
+app.include_router(zone_routes.router)
 
 
 @app.on_event("startup")
