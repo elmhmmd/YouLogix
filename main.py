@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from app.config.database import engine, Base
 from app.routes import (
     zone_routes,
@@ -9,8 +9,25 @@ from app.routes import (
     colis_routes,
     historique_statut_routes
 )
+from app.utils.logger import get_logger
+import time
+
+logger = get_logger(__name__)
 
 app = FastAPI(title="YouLogiX API", version="1.0.0")
+
+
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    start_time = time.time()
+    logger.info(f"Request: {request.method} {request.url.path}")
+
+    response = await call_next(request)
+
+    process_time = time.time() - start_time
+    logger.info(f"Response: {request.method} {request.url.path} - Status: {response.status_code} - Time: {process_time:.4f}s")
+
+    return response
 
 app.include_router(zone_routes.router)
 app.include_router(client_expediteur_routes.router)
@@ -23,7 +40,10 @@ app.include_router(historique_statut_routes.router)
 
 @app.on_event("startup")
 def startup():
+    logger.info("Starting YouLogiX API...")
     Base.metadata.create_all(bind=engine)
+    logger.info("Database tables created successfully")
+    logger.info("YouLogiX API started successfully")
 
 
 @app.get("/")
