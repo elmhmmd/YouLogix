@@ -4,7 +4,8 @@ from typing import List
 
 from app.config.database import get_db
 from app.schemas.user import DestinataireCreate, DestinataireResponse
-from app.controllers import destinataire_controller
+from app.schemas.colis import ColisResponse
+from app.controllers import destinataire_controller, colis_controller
 
 router = APIRouter(prefix="/destinataires", tags=["destinataires"])
 
@@ -40,3 +41,9 @@ def delete_destinataire(destinataire_id: int, db: Session = Depends(get_db)):
     deleted = destinataire_controller.delete_destinataire(db=db, destinataire_id=destinataire_id)
     if not deleted:
         raise HTTPException(status_code=404, detail="Destinataire not found")
+
+
+@router.get("/{destinataire_id}/colis", response_model=List[ColisResponse])
+def get_destinataire_colis(destinataire_id: int, skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+    """Get all parcels destined for this recipient"""
+    return colis_controller.get_colis_by_destinataire(db=db, destinataire_id=destinataire_id, skip=skip, limit=limit)

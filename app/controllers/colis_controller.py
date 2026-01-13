@@ -72,3 +72,15 @@ def update_colis_statut(db: Session, colis_id: int, statut: StatutColis):
         db.commit()
         db.refresh(db_colis)
     return db_colis
+
+
+def get_colis_by_client_expediteur(db: Session, client_id: int, skip: int = 0, limit: int = 100):
+    return db.query(Colis).filter(Colis.idClientExpediteur == client_id).offset(skip).limit(limit).all()
+
+
+def get_colis_by_destinataire(db: Session, destinataire_id: int, skip: int = 0, limit: int = 100):
+    return db.query(Colis).filter(Colis.idDestinataire == destinataire_id).offset(skip).limit(limit).all()
+
+
+def get_colis_by_livreur(db: Session, livreur_id: int, skip: int = 0, limit: int = 100):
+    return db.query(Colis).filter(Colis.idLivreur == livreur_id).offset(skip).limit(limit).all()

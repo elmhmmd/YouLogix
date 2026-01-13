@@ -1,4 +1,5 @@
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, HTTPException
+from fastapi.exceptions import RequestValidationError
 from app.config.database import engine, Base
 from app.routes import (
     zone_routes,
@@ -10,11 +11,24 @@ from app.routes import (
     historique_statut_routes
 )
 from app.utils.logger import get_logger
+from app.utils.exceptions import (
+    YouLogiXException,
+    youlogix_exception_handler,
+    http_exception_handler,
+    validation_exception_handler,
+    general_exception_handler,
+)
 import time
 
 logger = get_logger(__name__)
 
 app = FastAPI(title="YouLogiX API", version="1.0.0")
+
+# Register exception handlers
+app.add_exception_handler(YouLogiXException, youlogix_exception_handler)
+app.add_exception_handler(HTTPException, http_exception_handler)
+app.add_exception_handler(RequestValidationError, validation_exception_handler)
+app.add_exception_handler(Exception, general_exception_handler)
 
 
 @app.middleware("http")

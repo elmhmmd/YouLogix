@@ -17,6 +17,34 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - youlogix_network
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: youlogix_api
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-youlogix}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-youlogix123}
+      POSTGRES_DB: ${POSTGRES_DB:-youlogix_db}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      DATABASE_URL: postgresql://${POSTGRES_USER:-youlogix}:${POSTGRES_PASSWORD:-youlogix123}@db:5432/${POSTGRES_DB:-youlogix_db}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./logs:/app/logs
+    networks:
+      - youlogix_network
 
 volumes:
   postgres_data:
+
+networks:
+  youlogix_network:
+    driver: bridge

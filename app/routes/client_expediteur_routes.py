@@ -4,7 +4,8 @@ from typing import List
 
 from app.config.database import get_db
 from app.schemas.user import ClientExpediteurCreate, ClientExpediteurResponse
-from app.controllers import client_expediteur_controller
+from app.schemas.colis import ColisResponse
+from app.controllers import client_expediteur_controller, colis_controller
 
 router = APIRouter(prefix="/clients-expediteurs", tags=["clients-expediteurs"])
 
@@ -40,3 +41,9 @@ def delete_client_expediteur(client_id: int, db: Session = Depends(get_db)):
     deleted = client_expediteur_controller.delete_client_expediteur(db=db, client_id=client_id)
     if not deleted:
         raise HTTPException(status_code=404, detail="Client expéditeur not found")
+
+
+@router.get("/{client_id}/colis", response_model=List[ColisResponse])
+def get_client_colis(client_id: int, skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+    """Get all parcels sent by this client"""
+    return colis_controller.get_colis_by_client_expediteur(db=db, client_id=client_id, skip=skip, limit=limit)

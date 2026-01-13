@@ -4,7 +4,8 @@ from typing import List
 
 from app.config.database import get_db
 from app.schemas.user import LivreurCreate, LivreurResponse
-from app.controllers import livreur_controller
+from app.schemas.colis import ColisResponse
+from app.controllers import livreur_controller, colis_controller
 
 router = APIRouter(prefix="/livreurs", tags=["livreurs"])
 
@@ -40,3 +41,9 @@ def delete_livreur(livreur_id: int, db: Session = Depends(get_db)):
     deleted = livreur_controller.delete_livreur(db=db, livreur_id=livreur_id)
     if not deleted:
         raise HTTPException(status_code=404, detail="Livreur not found")
+
+
+@router.get("/{livreur_id}/colis", response_model=List[ColisResponse])
+def get_livreur_colis(livreur_id: int, skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+    """Get all parcels assigned to this delivery person"""
+    return colis_controller.get_colis_by_livreur(db=db, livreur_id=livreur_id, skip=skip, limit=limit)
